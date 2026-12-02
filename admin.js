@@ -42,6 +42,7 @@ const SUPABASE_URL="https://ezdkiurmoztfsmhphgjd.supabase.co",SUPABASE_KEY="sb_p
     <div class="full" id="clothBox" style="display:none">${clothHtml()}</div>
     <label id="gadgetVarLbl" style="grid-column:1/-1">Variants — colour / size (optional)<textarea id="productVariants" rows="4" placeholder="One per line:  Name | Stock | Price (optional)&#10;Black | 5&#10;White | 3 | 1200&#10;Size L | 10">${esc(variantsToText(e.variants))}</textarea><small>If you add variants, the total Stock is calculated automatically from them. Customers see these only when <b>Settings &gt; Product variants</b> is ON. Leave empty for a normal product.</small></label>
     <label class="full hl-box">⭐ হোম পপআপে যা দেখাবে (সর্বোচ্চ ৪ লাইন)<textarea id="productHighlights" rows="3" placeholder="Brand: Xiaomi&#10;Model: Redmi buds&#10;Colour: সাদা, কালো&#10;Warranty: ৭ দিন">${esc(e.highlights||"")}</textarea><small>প্রতি লাইনে "নাম: মান" লিখো। এগুলোই কাস্টমার পণ্য খুললে আগে দেখবে। খালি রাখলে নিচের Brand / Model / Color / Warranty থেকে নিজে নিজে নেবে। "বিস্তারিত দেখুন" এ সব তথ্য দেখাবে।</small></label>
+    <details class="more-box"><summary>＋ আরও তথ্য (ঐচ্ছিক): Brand, Model, Warranty, Color, Connectivity…</summary><div class="form-grid">
     <label>Brand<input id="productBrand" value="${esc(e.brand||"")}" placeholder="e.g. Xiaomi"></label>
     <label>Model<input id="productModel" value="${esc(e.model||"")}" placeholder="e.g. Redmi Buds"></label>
     <label>Warranty<input id="productWarranty" value="${esc(e.warranty||"")}" placeholder="e.g. 7 days replacement"></label>
@@ -49,6 +50,7 @@ const SUPABASE_URL="https://ezdkiurmoztfsmhphgjd.supabase.co",SUPABASE_KEY="sb_p
     <label>Connectivity<input id="productConnectivity" value="${esc(e.connectivity||"")}" placeholder="Bluetooth 5.3 / USB-C"></label>
     <label>Battery life<input id="productBatteryLife" value="${esc(e.battery_life||"")}" placeholder="e.g. Up to 20 hours"></label>
     <label class="full">Compatibility<input id="productCompatibility" value="${esc(e.compatibility||"")}" placeholder="Compatible devices / systems"></label>
+    </div></details>
     <label class="full">Full Description<textarea id="productDescription" rows="3" placeholder="Write the full product description...">${esc(e.description||"")}</textarea></label>
     <label class="full">Specifications (one per line: Feature: Value)<textarea id="productSpecifications" rows="3" placeholder="Bluetooth: 5.3&#10;Battery: 400mAh&#10;Charging: USB-C">${esc(r||"")}</textarea><small>Write one specification per line. You do not need to open Supabase Table Editor for each product.</small></label>
     <label class="full">Product Images (select multiple)<input id="productImages" type="file" accept="image/*" multiple onchange="previewProductImages(this)"><small>ছবি বাছলে ক্রপ করার জানালা খুলবে (সাইটে ছবি পুরো ঘর ভরবে) এবং ছবি নিজে থেকে ~১০০ KB হবে। আগের ছবি থাকবে, বাদ দিতে নিচে Remove দিন।</small><div id="productImagePreview"></div></label>

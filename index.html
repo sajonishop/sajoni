@@ -267,7 +267,7 @@ function watchRatings(){
 function card(p){
   var h=wish.indexOf(p.id)>-1;
   return '<div class="pc"><div class="ph" style="background:'+tint(p)+'">'+(p.t?'<span class="tag">'+p.t+'</span>':'')+
-  '<a href="#product-'+p.id+'" aria-label="'+esc(p.n)+'"><img src="'+esc(imgSrc(p))+'" alt="'+esc(p.n)+'" loading="lazy" width="200" height="260" style="max-height:250px"></a>'+
+  '<a href="#product-'+p.id+'" aria-label="'+esc(p.n)+'"><img src="'+esc(imgSrc(p))+'" alt="" onerror="this.onerror=null;this.removeAttribute(\'src\')" loading="lazy" width="200" height="260" style="max-height:250px"></a>'+
   '<button class="heart" data-a="wish" data-id="'+p.id+'" aria-pressed="'+h+'" aria-label="পছন্দের তালিকায় '+(h?'আছে':'রাখুন')+'">'+ic('heart',20,h)+'</button></div>'+
   '<a href="#product-'+p.id+'" class="nm">'+esc(p.n)+'</a><div class="crt" data-pid="'+p.id+'">'+cardRating(p.id)+'</div><div class="pr">'+money(p.p)+(p.o?'<s>'+money(p.o)+'</s><span class="off sm">'+bn(off(p))+'%</span>':'')+'</div></div>';
 }
@@ -381,7 +381,7 @@ R.product=function(id){
   var mainimg=(p.g&&p.g[st.gi||0])||imgSrc(p);
   var guide=st.guide?sizeGuideHtml(p):'';
   var gn=(p.g&&p.g.length>1)?p.g.length:0,gi=st.gi||0,slid=gn?'<button class="gn gp" data-a="gprev" aria-label="আগের ছবি">‹</button><button class="gn gx" data-a="gnext" aria-label="পরের ছবি">›</button><span class="gc">'+bn(gi+1)+'/'+bn(gn)+'</span><span class="gd">'+p.g.map(function(u,k){return '<i'+(k===gi?' class="on"':'')+'></i>'}).join('')+'</span>':'',dbadge=p.o?'<span class="dbg">'+bn(off(p))+'%<br>ছাড়</span>':'',dstrip='<div class="dstrip">'+ic('truck',18)+'<span>ঢাকায় ২৪ ঘণ্টায় ডেলিভারি · ক্যাশ অন ডেলিভারি · সহজ রিটার্ন</span></div>';
-  return '<div class="'+(st.story?'pst':'')+'"><div class="pimg" style="background:linear-gradient(180deg,'+tint(p)+',#fff)"><a class="ib l" href="#shop" aria-label="পেছনে">'+ic('back',22)+'</a><button class="ib r" data-a="wish" data-id="'+p.id+'" aria-pressed="'+h+'" aria-label="পছন্দের তালিকা" style="color:var(--pink)">'+ic('heart',22,h)+'</button><button class="ib r2" data-a="share" aria-label="শেয়ার করুন" style="color:var(--pink)">'+ic('share',22)+'</button><img src="'+esc(mainimg)+'" alt="'+esc(p.n)+'" data-a="zoom" data-src="'+esc(mainimg)+'" style="cursor:zoom-in">'+dbadge+slid+'</div>'+(st.story?'':dstrip)+gl+'<div class="pbody">'+
+  return '<div class="'+(st.story?'pst':'')+'"><div class="pimg" style="background:linear-gradient(180deg,'+tint(p)+',#fff)"><a class="ib l" href="#shop" aria-label="পেছনে">'+ic('back',22)+'</a><button class="ib r" data-a="wish" data-id="'+p.id+'" aria-pressed="'+h+'" aria-label="পছন্দের তালিকা" style="color:var(--pink)">'+ic('heart',22,h)+'</button><button class="ib r2" data-a="share" aria-label="শেয়ার করুন" style="color:var(--pink)">'+ic('share',22)+'</button><img src="'+esc(mainimg)+'" alt="" onerror="this.onerror=null;this.removeAttribute(\'src\')" data-a="zoom" data-src="'+esc(mainimg)+'" style="cursor:zoom-in">'+dbadge+slid+'</div>'+(st.story?'':dstrip)+gl+'<div class="pbody">'+
   '<div style="margin-top:14px;color:var(--mut);font-size:13px">'+CN[p.c]+' · কোড: '+pcode(p)+'</div><h1 style="font-size:24px;font-family:var(--display);font-weight:400">'+esc(p.n)+'</h1>'+
   ratingLine(p.id)+'<div class="price"><b>'+money(p.p)+'</b>'+(p.o?'<s>'+money(p.o)+'</s><span class="off">'+bn(off(p))+'% ছাড়</span>':'')+'</div>'+
   (p.k[0]===''?'':'<div class="lab"><span>রং: '+CLR[st.color][0]+'</span></div><div class="opts">'+co+'</div>')+

@@ -521,3 +521,26 @@ label{gap:4px;font-size:12px}
 .sc-bn-f{display:grid;gap:6px;min-width:0}.sc-bn-b{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 @media (max-width:640px){.sc-bn{grid-template-columns:90px 1fr}.sc-bn img{width:90px;height:30px}.sc-bn-b{grid-column:1/-1}}
 details summary{cursor:pointer;color:var(--blue);font-weight:600}
+
+/* ===== ছবি ক্রপ জানালা (আগে স্টাইল ছিল না, তাই জানালা পাতার নিচে লুকিয়ে থাকত) ===== */
+.crop-ov{position:fixed;inset:0;z-index:400;background:rgba(2,8,18,.88);display:grid;place-items:center;padding:10px;overflow-y:auto}
+.crop-card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:14px;width:100%;max-width:420px;max-height:96vh;overflow-y:auto;display:grid;gap:8px;justify-items:center}
+.crop-h{font-size:15px;width:100%}
+.crop-info{font-size:12px;color:var(--muted);width:100%}
+.crop-stage{position:relative;border-radius:12px;overflow:hidden;touch-action:none;background:#fff;cursor:grab;flex:none}
+.crop-stage canvas{display:block}
+.crop-grid{position:absolute;inset:0;pointer-events:none;border:1px solid rgba(255,255,255,.8);background:linear-gradient(to right,transparent calc(33.33% - .5px),rgba(255,255,255,.6) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.6) 66.66%,transparent calc(66.66% + .5px)),linear-gradient(to bottom,transparent calc(33.33% - .5px),rgba(255,255,255,.6) 33.33%,transparent calc(33.33% + .5px),transparent calc(66.66% - .5px),rgba(255,255,255,.6) 66.66%,transparent calc(66.66% + .5px))}
+.crop-hint{font-size:12px;color:var(--muted);text-align:center}
+.crop-zoom{width:min(340px,100%)}
+.crop-prevlab{font-size:12px;font-weight:700;width:100%}
+.crop-prev{display:flex;gap:12px;align-items:flex-end;width:100%}
+.crop-pc{display:grid;gap:2px;justify-items:center}
+.crop-pc canvas{width:110px;height:110px;border-radius:10px;border:1px solid var(--line)}
+.crop-pc.sm canvas{width:76px;height:76px}
+.crop-pc small{font-size:11px}
+.crop-btn{width:100%}.crop-btn .btn{flex:1}
+.soc-grid{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:700px){.soc-grid{grid-template-columns:1fr 1fr}}
+.more-box{grid-column:1/-1;background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.more-box>summary{font-weight:700;color:var(--text)}
+.more-box>.form-grid{margin-top:10px}
