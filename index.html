@@ -883,5 +883,39 @@ setTimeout(tryDisc,900);fdot();
 })();
 </script>
 <script>try{if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}catch(e){}</script>
+<script>
+(function(){
+ try{
+  var ua=navigator.userAgent||'',dp=null,bar=null;
+  var std=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  if(std||location.protocol.indexOf('http')!==0)return;
+  var ios=/iPad|iPhone|iPod/.test(ua)&&!window.MSStream,inapp=/FBAN|FBAV|FB_IAB|Messenger|Instagram|Line\//i.test(ua),and=/Android/i.test(ua);
+  try{var d0=Number(localStorage.getItem('sj_pwa_x')||0);if(d0&&Date.now()-d0<7*864e5)return}catch(e){}
+  var st=document.createElement('style');st.textContent='.pwab{position:fixed;left:50%;transform:translateX(-50%);bottom:76px;width:min(456px,calc(100% - 24px));z-index:45;background:#fff;border:1px solid #F0D3DE;border-radius:14px;box-shadow:0 8px 24px rgba(42,27,46,.18);padding:10px 12px;display:flex;align-items:center;gap:10px;font-size:13px;color:#2A1B2E}.pwab i{flex:none;width:38px;height:38px;border-radius:10px;background:#D81B60;color:#fff;display:grid;place-items:center;font-style:normal;font-weight:700;font-size:20px}.pwab span{flex:1;line-height:1.35}.pwab button{border:0;border-radius:10px;padding:8px 12px;font-weight:700;font-size:13px;cursor:pointer}.pwab .go{background:#D81B60;color:#fff}.pwab .x{background:none;color:#6F5B68;padding:6px 8px;font-size:16px}';
+  document.head.appendChild(st);
+  function home(){var h=location.hash||'#home';return h==='#home'||h==='#shop'||h===''}
+  function hide(){if(bar){bar.remove();bar=null}}
+  function close(){hide();try{localStorage.setItem('sj_pwa_x',String(Date.now()))}catch(e){}}
+  function show(msg,btn,fn){
+    if(bar||!home())return;
+    bar=document.createElement('div');bar.className='pwab';
+    bar.innerHTML='<i>S</i><span>'+msg+'</span>'+(btn?'<button class="go" type="button">'+btn+'</button>':'')+'<button class="x" type="button" aria-label="বন্ধ করুন">✕</button>';
+    if(btn)bar.querySelector('.go').onclick=fn;
+    bar.querySelector('.x').onclick=close;
+    document.body.appendChild(bar)}
+  window.addEventListener('hashchange',function(){if(!home())hide();else if(bar===null&&(dp||ios||and||inapp))setTimeout(offer,300)});
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dp=e;hide();setTimeout(offer,1500)});
+  window.addEventListener('appinstalled',function(){hide();dp=null});
+  function offer(){
+    if(bar)return;
+    if(inapp){show('অ্যাপ হিসেবে রাখতে সাইটটি Chrome বা Safari-তে খুলুন (উপরের ⋮ মেনু → ব্রাউজারে খুলুন)');return}
+    if(dp){show('সাজনী অ্যাপ হিসেবে হোম স্ক্রিনে রাখুন','ইনস্টল',function(){dp.prompt();dp.userChoice.then(function(){dp=null;hide()}).catch(function(){})});return}
+    if(ios){show('হোম স্ক্রিনে রাখতে নিচের শেয়ার বাটন চেপে "Add to Home Screen" বাছুন');return}
+    if(and){show('হোম স্ক্রিনে রাখতে ব্রাউজারের ⋮ মেনু থেকে "Install app" বা "Add to Home screen" চাপুন')}
+  }
+  setTimeout(offer,4000);
+ }catch(e){}
+})();
+</script>
 </body>
 </html>
