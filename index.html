@@ -580,13 +580,17 @@ R.addrs=function(){
 var STAT={Pending:'অর্ডার পেয়েছি',Confirmed:'কনফার্ম',Processing:'প্যাকিং',Shipped:'পথে আছে',Delivered:'পৌঁছেছে',Cancelled:'বাতিল',Returned:'ফেরত'};
 var STEPS=['Pending','Confirmed','Shipped','Delivered'];
 function fdate(x){var d=new Date(x);return isNaN(d)?'':bn(d.toLocaleDateString('en-GB'))}
+function trkHelp(o){
+  var w=waNum();if(!w||(o.status!=='Delivered'&&o.status!=='Shipped'))return '';
+  var tx='আসসালামু আলাইকুম, অর্ডার নং '+(o.order_number||'')+' নিয়ে সমস্যা/রিটার্ন/এক্সচেঞ্জের বিষয়ে জানাতে চাই। পণ্যের ছবি পাঠাচ্ছি।';
+  return '<a href="https://wa.me/'+w+'?text='+encodeURIComponent(tx)+'" target="_blank" rel="noopener" style="display:block;margin-top:8px;text-align:center;padding:9px;border-radius:10px;border:1px solid #1E7B4F;color:#1E7B4F;font-weight:700;font-size:13px;text-decoration:none">সমস্যা বা রিটার্ন জানান (ছবিসহ)</a>'}
 function trkHtml(o){
   var items=Array.isArray(o.items)?o.items:[];
   var st0=STAT[o.status]?o.status:'Pending',bad=st0==='Cancelled'||st0==='Returned',idx=Math.max(0,STEPS.indexOf(st0==='Processing'?'Confirmed':st0));
   var steps=bad?'<div class="trk-bad">'+STAT[st0]+'</div>':'<div class="trk">'+STEPS.map(function(k,i){return '<div class="'+(i<idx?'d':(i===idx?'n':''))+'"><i>'+(i<idx?'✓':bn(i+1))+'</i><span>'+STAT[k]+'</span></div>'}).join('')+'</div>';
   return '<div class="order"><div class="top2"><span>'+esc(o.order_number||o.id||'')+'</span><span class="pill">'+STAT[st0]+'</span></div>'+steps+
   items.map(function(g){var q=Number(g.quantity??g.qty??1);return '<div style="display:flex;justify-content:space-between;gap:8px"><span>'+esc(g.name||g.product_name||'পণ্য')+' × '+bn(q)+'</span>'+(Number(g.price)>0?'<b>'+money(Number(g.price)*q)+'</b>':'')+'</div>'}).join('')+
-  (o._t?'<div>'+o._t+'</div>':'')+'<div style="margin-top:6px;color:var(--mut)">'+fdate(o.created_at||o.date)+(o.total?' · মোট '+money(o.total):'')+'</div></div>';
+  (o._t?'<div>'+o._t+'</div>':'')+(o.tracking_no?'<div style="margin-top:6px;padding:8px 10px;border-radius:10px;background:var(--blush)">'+ic('truck',18)+' কুরিয়ার'+(o.courier?': <b>'+esc(o.courier)+'</b>':'')+' · ট্র্যাকিং কোড: <b>'+esc(o.tracking_no)+'</b></div>':'')+'<div style="margin-top:6px;color:var(--mut)">'+fdate(o.created_at||o.date)+(o.total?' · মোট '+money(o.total):'')+'</div>'+trkHelp(o)+'</div>';
 }
 R.track=function(){
   var res='',T=st.trk;
