@@ -142,7 +142,7 @@
   </div>
   <button type="button" class="fab-btn" id="fabBtn" onclick="toggleFab(event)" aria-label="Quick add">+</button>
 </div>
-<script src="admin.js?v=sj4"></script>
+<script src="admin.js?v=sj5"></script>
 <script>
 /* মোবাইলে টেবিল কার্ডের লেবেল */
 (function(){function lab(){document.querySelectorAll('#content table.table').forEach(function(t){var h=[].map.call(t.querySelectorAll('thead th'),function(x){return x.textContent.trim()});t.querySelectorAll('tbody tr').forEach(function(r){[].forEach.call(r.children,function(c,i){if(c.tagName==='TD'&&!c.hasAttribute('data-label'))c.setAttribute('data-label',h[i]||'')})})})}

@@ -295,7 +295,7 @@ function watchRatings(){
 function card(p){
   var h=wish.indexOf(p.id)>-1;
   return '<div class="pc"><div class="ph" style="background:'+tint(p)+'">'+(p.t?'<span class="tag">'+p.t+'</span>':'')+
-  '<a href="#product-'+p.id+'" aria-label="'+esc(p.n)+'"><img src="'+esc(imgSrc(p))+'" alt="" onerror="this.onerror=null;this.removeAttribute(\'src\')" loading="lazy" width="200" height="260" style="max-height:250px"></a>'+
+  '<a href="#product-'+p.id+'" aria-label="'+esc(p.n)+'"><img src="'+esc(imgSrc(p))+'" alt="" onerror="this.onerror=null;this.removeAttribute(\'src\')" loading="lazy" decoding="async" width="200" height="200" style="max-height:250px"></a>'+
   '<button class="heart" data-a="wish" data-id="'+p.id+'" aria-pressed="'+h+'" aria-label="পছন্দের তালিকায় '+(h?'আছে':'রাখুন')+'">'+ic('heart',20,h)+'</button></div>'+
   '<a href="#product-'+p.id+'" class="nm">'+esc(p.n)+'</a><div class="crt" data-pid="'+p.id+'">'+cardRating(p.id)+'</div><div class="pr">'+money(p.p)+(p.o?'<s>'+money(p.o)+'</s><span class="off sm">'+bn(off(p))+'%</span>':'')+'</div></div>';
 }
@@ -405,7 +405,7 @@ R.product=function(id){
   var co=p.k.map(function(k){return '<button class="co" style="background:'+CLR[k][1]+'" data-a="color" data-v="'+k+'" aria-pressed="'+(st.color===k)+'" aria-label="'+CLR[k][0]+'"></button>'}).join('');
   var h=wish.indexOf(p.id)>-1;
   var soldout=(p.st!==undefined&&p.st<=0)||(cur===0);
-  var gl=(p.g&&p.g.length>1)?'<div class="thumbs">'+p.g.map(function(u,k){return '<button data-a="gal" data-i="'+k+'" aria-label="ছবি '+bn(k+1)+'" aria-pressed="'+((st.gi||0)===k)+'"><img src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'';
+  var gl=(p.g&&p.g.length>1)?'<div class="thumbs">'+p.g.map(function(u,k){return '<button data-a="gal" data-i="'+k+'" aria-label="ছবি '+bn(k+1)+'" aria-pressed="'+((st.gi||0)===k)+'"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt=""></button>'}).join('')+'</div>':'';
   var mainimg=(p.g&&p.g[st.gi||0])||imgSrc(p);
   var guide=st.guide?sizeGuideHtml(p):'';
   var gn=(p.g&&p.g.length>1)?p.g.length:0,gi=st.gi||0,slid=gn?'<button class="gn gp" data-a="gprev" aria-label="আগের ছবি">‹</button><button class="gn gx" data-a="gnext" aria-label="পরের ছবি">›</button><span class="gc">'+bn(gi+1)+'/'+bn(gn)+'</span><span class="gd">'+p.g.map(function(u,k){return '<i'+(k===gi?' class="on"':'')+'></i>'}).join('')+'</span>':'',dbadge=p.o?'<span class="dbg">'+bn(off(p))+'%<br>ছাড়</span>':'',dstrip='<div class="dstrip">'+ic('truck',18)+'<span>ঢাকায় ২৪ ঘণ্টায় ডেলিভারি · ক্যাশ অন ডেলিভারি · সহজ রিটার্ন</span></div>';
@@ -429,7 +429,7 @@ function openFilter(){
   '<div style="display:flex;gap:10px;margin-top:16px"><button class="btn alt" style="flex:1" data-a="freset">রিসেট</button><button class="btn" style="flex:2" data-a="fapply">পণ্য দেখুন</button></div></div>';
   var el=$('#sheet');el.innerHTML=h;el.hidden=false;
 }
-function openZoom(u){if(!u)return;var z=$('#zm');z.innerHTML='<button class="zx" data-a="zclose" aria-label="বন্ধ করুন">✕</button><div class="zs" data-a="ztog"><img src="'+esc(u)+'" alt=""></div><p class="zh">ছবিতে চাপ দিয়ে বড়/ছোট করুন</p>';z.hidden=false}
+function openZoom(u){if(!u)return;var z=$('#zm');z.innerHTML='<button class="zx" data-a="zclose" aria-label="বন্ধ করুন">✕</button><div class="zs" data-a="ztog"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt=""></div><p class="zh">ছবিতে চাপ দিয়ে বড়/ছোট করুন</p>';z.hidden=false}
 function closeZoom(){var z=$('#zm');z.hidden=true;z.innerHTML=''}
 function cartToast(p){var e=$('#ctoast');e.innerHTML='<span>'+ic('check',18)+' কার্টে যোগ হয়েছে</span><button data-a="gocheck">চেকআউট →</button>';e.classList.add('on');clearTimeout(cartToast.t);cartToast.t=setTimeout(function(){e.classList.remove('on')},4000)}
 function showDiscBanner(){
@@ -473,7 +473,7 @@ function applyCoupon(code){
 R.cart=function(){
   if(!cart.length)return head('আপনার কার্ট')+'<div class="empty"><div class="big">'+ic('bag',36)+'</div><b>কার্ট খালি</b><p>পছন্দের পোশাক কার্টে যোগ করুন।</p><a class="btn" href="#shop">কেনাকাটা শুরু করুন</a></div>';
   var t=totals();
-  var items=cart.map(function(l,i){var p=byId(l.id);return '<div class="ci"><div class="ph" style="background:'+tint(p)+'"><img src="'+esc(imgSrc(p))+'" alt=""></div><div class="in"><div class="t"><a href="#product-'+p.id+'">'+esc(p.n)+'</a><button class="rm" data-a="rm" data-i="'+i+'" aria-label="সরান">'+ic('trash',20)+'</button></div><small>সাইজ: '+esc(l.s)+(CLR[l.k][0]?' · রং: '+esc(CLR[l.k][0]):'')+'</small><div class="bt"><b style="font-size:17px;color:var(--pink)">'+money(p.p*l.q)+'</b><div class="qty"><button data-a="dec" data-i="'+i+'" aria-label="কমান">'+ic('minus',16)+'</button><b>'+bn(l.q)+'</b><button data-a="inc" data-i="'+i+'" aria-label="বাড়ান">'+ic('plus',16)+'</button></div></div></div></div>'}).join('');
+  var items=cart.map(function(l,i){var p=byId(l.id);return '<div class="ci"><div class="ph" style="background:'+tint(p)+'"><img loading="lazy" decoding="async" src="'+esc(imgSrc(p))+'" alt=""></div><div class="in"><div class="t"><a href="#product-'+p.id+'">'+esc(p.n)+'</a><button class="rm" data-a="rm" data-i="'+i+'" aria-label="সরান">'+ic('trash',20)+'</button></div><small>সাইজ: '+esc(l.s)+(CLR[l.k][0]?' · রং: '+esc(CLR[l.k][0]):'')+'</small><div class="bt"><b style="font-size:17px;color:var(--pink)">'+money(p.p*l.q)+'</b><div class="qty"><button data-a="dec" data-i="'+i+'" aria-label="কমান">'+ic('minus',16)+'</button><b>'+bn(l.q)+'</b><button data-a="inc" data-i="'+i+'" aria-label="বাড়ান">'+ic('plus',16)+'</button></div></div></div></div>'}).join('');
   return head('আপনার কার্ট','#shop')+items+couponBox()+'<div class="sum"><div><span>সাবটোটাল</span><span>'+money(t.s)+'</span></div>'+(t.disc?'<div style="color:#1E8E4E"><span>কুপন ছাড়</span><span>−'+money(t.disc)+'</span></div>':'')+'<div><span>ডেলিভারি চার্জ</span><span>চেকআউটে জানা যাবে</span></div><div class="tt"><span>মোট</span><span>'+money(t.s-t.disc)+'</span></div></div>'+(waNum()?'<div class="chat"><button class="cwa" data-a="cartwa">হোয়াটসঅ্যাপে অর্ডার পাঠান</button></div>':'')+'<div class="stick"><a class="btn block" href="#checkout">চেকআউটে যান '+ic('chev',20)+'</a></div>';
 };
 R.checkout=function(){
