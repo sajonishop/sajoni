@@ -123,20 +123,20 @@ function mapProduct(t){
   var win=isFinite(s0)||isFinite(e0),on=!win||((!isFinite(s0)||s0<=now)&&(!isFinite(e0)||e0>now));
   var price=Number(t.price||0),d=on?Number(t.discount||0):0;
   var cols=jparse(t.colors,[]);cols=Array.isArray(cols)?cols:[];
-  var k=[];cols.forEach(function(x){var n=String(x&&x.n||'').trim();if(!n)return;var h=/^#[0-9a-f]{3,8}$/i.test(String(x.h||''))?x.h:'#cccccc';CLR[n]=[n,h];if(k.indexOf(n)<0)k.push(n)});
+  var k=[],ci={};cols.forEach(function(x){var n=String(x&&x.n||'').trim();if(!n)return;if(x&&typeof x.i==='string'&&/^https?:\/\//i.test(x.i)&&!ci[n])ci[n]=x.i;var h=/^#[0-9a-f]{3,8}$/i.test(String(x.h||''))?x.h:'#cccccc';CLR[n]=[n,h];if(k.indexOf(n)<0)k.push(n)});
   if(!k.length){CLR['']=['','#cccccc'];k=['']}
   var vs=jparse(t.variants,[]);vs=Array.isArray(vs)?vs:[];var sz=[];
   vs.forEach(function(v){var x=String(v&&v.s||'').trim();if(x&&sz.indexOf(x)<0)sz.push(x)});
   if(!sz.length){var ch=jparse(t.size_chart,null);if(ch&&Array.isArray(ch.rows))ch.rows.forEach(function(r){var x=String(r&&r.s||'').trim();if(x&&r.on!==false&&sz.indexOf(x)<0)sz.push(x)})}
   if(!sz.length)sz=['ফ্রি সাইজ'];
   var imgs=jparse(t.images??t.gallery??t.image_urls,[]);if(!Array.isArray(imgs))imgs=String(imgs).split(/[\n,;]+/);
-  imgs=[t.image||t.image_url].concat(imgs).filter(function(u){return typeof u==='string'&&/^https?:\/\//i.test(u)});
+  imgs=[t.image||t.image_url].concat(imgs).concat(Object.keys(ci).map(function(n){return ci[n]})).filter(function(u){return typeof u==='string'&&/^https?:\/\//i.test(u)});
   imgs=imgs.filter(function(u,i){return imgs.indexOf(u)===i});
   var vl=vs.map(function(v){return {c:String(v&&v.c||'').trim(),s:String(v&&v.s||'').trim(),n:Math.max(0,Math.floor(Number(v&&v.stock)||0))}});
   var chd=jparse(t.size_chart,null),chr=null;
   if(chd&&Array.isArray(chd.rows)){var chc=Array.isArray(chd.cols)?chd.cols.map(String):[];var chw=chd.rows.filter(function(r){return r&&r.s&&r.on!==false&&(r.v||[]).some(function(x){return String(x||'').trim()})});if(chw.length)chr={u:String(chd.unit||''),c:chc,r:chw}}
   var ts=Date.parse(t.created_at||'')||0;
-  return {v:vl,ch:chr,id:String(t.id),n:t.name||t.product_name||'পণ্য',c:c,i:null,u:imgs[0]||'',g:imgs,p:Math.round(d>0?Math.max(0,price-price*d/100):price),o:d>0?price:null,s:sz,k:k,st:Number(t.stock??t.stock_quantity??0),ts:ts,t:d>0?'ছাড়':(now-ts<14*864e5?'নতুন':''),desc:String(t.description||''),hl:String(t.highlights||''),se:(d>0&&isFinite(e0))?e0:0};
+  return {v:vl,ch:chr,id:String(t.id),n:t.name||t.product_name||'পণ্য',c:c,i:null,u:imgs[0]||'',g:imgs,ci:ci,p:Math.round(d>0?Math.max(0,price-price*d/100):price),o:d>0?price:null,s:sz,k:k,st:Number(t.stock??t.stock_quantity??0),ts:ts,t:d>0?'ছাড়':(now-ts<14*864e5?'নতুন':''),desc:String(t.description||''),hl:String(t.highlights||''),se:(d>0&&isFinite(e0))?e0:0};
 }
 function vstock(p,s,k){if(!p||!p.v||!p.v.length)return null;var cn=(CLR[k]||[''])[0]||'',tot=0,hit=false;
   p.v.forEach(function(x){var sm=(x.s===s)||(!x.s&&s==='ফ্রি সাইজ'),cm=!cn||!x.c||x.c===cn;if(sm&&cm){tot+=x.n;hit=true}});return hit?tot:null}
@@ -703,7 +703,7 @@ document.addEventListener('click',function(e){
   else if(a==='gprev'||a==='gnext'){var pp=byId(st.pid),n=pp&&pp.g?pp.g.length:0;if(n>1){st.gi=((st.gi||0)+(a==='gnext'?1:-1)+n)%n;route(true)}}
   else if(a==='soon'){toast('কসমেটিকস শীঘ্রই আসছে')}
   else if(a==='size'){st.size=b.getAttribute('data-v');route(true)}
-  else if(a==='color'){st.color=b.getAttribute('data-v');var pc=byId(st.pid);if(pc&&vstock(pc,st.size,st.color)===0)st.size=firstSize(pc,st.color);route(true)}
+  else if(a==='color'){st.color=b.getAttribute('data-v');var pc=byId(st.pid);if(pc&&vstock(pc,st.size,st.color)===0)st.size=firstSize(pc,st.color);if(pc&&pc.ci&&pc.ci[st.color]){var cgx=pc.g.indexOf(pc.ci[st.color]);if(cgx>-1)st.gi=cgx}route(true)}
   else if(a==='guide'){st.guide=!st.guide;route(true)}
   else if(a==='add'||a==='buy'){
     var p=byId(st.pid),f=null;
