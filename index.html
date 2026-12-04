@@ -235,6 +235,33 @@ function badges(){
 }
 function off(p){return p.o?Math.round((1-p.p/p.o)*100):0}
 
+
+function absUrl(u){try{return new URL(u,location.href).href}catch(e){return u||''}}
+function itemImg(p,k){var n=(CLR[k]||[''])[0];return absUrl((p.ci&&n&&p.ci[n])||p.u||(p.g&&p.g[0])||'')}
+function cartMsg(){
+  var soc=(SITE.soc&&SITE.soc.whatsapp)||{},hi=String(soc.order_msg||'').trim()||'আসসালামু আলাইকুম, আমি এই পণ্যগুলো অর্ডার করতে চাই:';
+  var L=[hi,''],tot=0;
+  cart.forEach(function(l,i){var p=byId(l.id);if(!p)return;var cn=(CLR[l.k]||[''])[0];tot+=p.p*l.q;
+    L.push((i+1)+') '+p.n+' ('+pcode(p)+')');
+    L.push('   সাইজ: '+l.s+(cn?' · রং: '+cn:'')+' · পরিমাণ: '+bn(l.q)+'টি');
+    L.push('   দাম: '+money(p.p*l.q));
+    L.push('   ছবি: '+itemImg(p,l.k));
+    L.push('   লিংক: '+location.href.split('#')[0]+'#product-'+p.id,'')});
+  L.push('মোট: '+money(tot),'','আমার নাম:','ফোন নম্বর:','সম্পূর্ণ ঠিকানা:');return L.join('\n')}
+function shareImageFile(u){
+  return fetch(u,{mode:'cors'}).then(function(r){if(!r.ok)throw 0;return r.blob()}).then(function(b){return createImageBitmap(b)}).then(function(bm){
+    var c=document.createElement('canvas'),m=1200,s=Math.min(1,m/Math.max(bm.width,bm.height));c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);
+    var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(bm,0,0,c.width,c.height);
+    return new Promise(function(res,rej){c.toBlob(function(bl){bl?res(new File([bl],'sajoni-product.jpg',{type:'image/jpeg'})):rej()},'image/jpeg',.9)})})}
+function shareWithImage(){
+  var p=byId(st.pid),d=shareData();
+  var u=absUrl((p&&p.g&&p.g[st.gi||0])||(p&&p.u)||'');
+  if(!u||!navigator.share){toast('এই ফোনে ছবিসহ শেয়ার চলবে না, নিচের অন্য বাটন ব্যবহার করুন');return}
+  toast('ছবি তৈরি হচ্ছে…');
+  shareImageFile(u).then(function(f){
+    var data={files:[f],title:d.t,text:d.t+'\n'+d.u};
+    if(navigator.canShare&&!navigator.canShare({files:[f]}))throw 0;
+    return navigator.share(data)}).then(function(){closeShare()}).catch(function(e){if(e&&e.name==='AbortError')return;toast('ছবিসহ শেয়ার হয়নি, লিংক শেয়ার করুন')})}
 var RC={},RCQ={};
 function pcode(p){return 'SJ-'+String(p.id).replace(/[^A-Za-z0-9]/g,'').slice(0,5).toUpperCase()}
 function waNum(){var soc=(SITE.soc&&SITE.soc.whatsapp)||{};if(soc.show===false)return '';var w=String(soc.number||SITE.wa||CFG.phone||'').replace(/\D/g,'');if(w.length===11&&w.charAt(0)==='0')w='88'+w;return w}
@@ -249,7 +276,7 @@ function orderMsg(p){
   var L=[hi,'','পণ্য: '+p.n,'পণ্য কোড: '+pcode(p)];
   if(p.k&&p.k[0]!==''&&CLR[st.color])L.push('রং: '+CLR[st.color][0]);
   if(st.size)L.push('সাইজ: '+st.size);
-  L.push('পরিমাণ: ১টি','দাম: '+money(p.p),'লিংক: '+location.href.split('#')[0]+'#product-'+p.id,'','আমার নাম:','ফোন নম্বর:','সম্পূর্ণ ঠিকানা:');
+  L.push('পরিমাণ: ১টি','দাম: '+money(p.p),'ছবি: '+absUrl((p.ci&&p.ci[(CLR[st.color]||[''])[0]])||(p.g&&p.g[st.gi||0])||p.u||''),'লিংক: '+location.href.split('#')[0]+'#product-'+p.id,'','আমার নাম:','ফোন নম্বর:','সম্পূর্ণ ঠিকানা:');
   return L.join('\n')}
 function chatBtns(p,out){
   if(out)return '';var w=waNum(),m=msgrLink();if(!w&&!m)return '';
@@ -447,7 +474,7 @@ R.cart=function(){
   if(!cart.length)return head('আপনার কার্ট')+'<div class="empty"><div class="big">'+ic('bag',36)+'</div><b>কার্ট খালি</b><p>পছন্দের পোশাক কার্টে যোগ করুন।</p><a class="btn" href="#shop">কেনাকাটা শুরু করুন</a></div>';
   var t=totals();
   var items=cart.map(function(l,i){var p=byId(l.id);return '<div class="ci"><div class="ph" style="background:'+tint(p)+'"><img src="'+esc(imgSrc(p))+'" alt=""></div><div class="in"><div class="t"><a href="#product-'+p.id+'">'+esc(p.n)+'</a><button class="rm" data-a="rm" data-i="'+i+'" aria-label="সরান">'+ic('trash',20)+'</button></div><small>সাইজ: '+esc(l.s)+(CLR[l.k][0]?' · রং: '+esc(CLR[l.k][0]):'')+'</small><div class="bt"><b style="font-size:17px;color:var(--pink)">'+money(p.p*l.q)+'</b><div class="qty"><button data-a="dec" data-i="'+i+'" aria-label="কমান">'+ic('minus',16)+'</button><b>'+bn(l.q)+'</b><button data-a="inc" data-i="'+i+'" aria-label="বাড়ান">'+ic('plus',16)+'</button></div></div></div></div>'}).join('');
-  return head('আপনার কার্ট','#shop')+items+couponBox()+'<div class="sum"><div><span>সাবটোটাল</span><span>'+money(t.s)+'</span></div>'+(t.disc?'<div style="color:#1E8E4E"><span>কুপন ছাড়</span><span>−'+money(t.disc)+'</span></div>':'')+'<div><span>ডেলিভারি চার্জ</span><span>চেকআউটে জানা যাবে</span></div><div class="tt"><span>মোট</span><span>'+money(t.s-t.disc)+'</span></div></div><div class="stick"><a class="btn block" href="#checkout">চেকআউটে যান '+ic('chev',20)+'</a></div>';
+  return head('আপনার কার্ট','#shop')+items+couponBox()+'<div class="sum"><div><span>সাবটোটাল</span><span>'+money(t.s)+'</span></div>'+(t.disc?'<div style="color:#1E8E4E"><span>কুপন ছাড়</span><span>−'+money(t.disc)+'</span></div>':'')+'<div><span>ডেলিভারি চার্জ</span><span>চেকআউটে জানা যাবে</span></div><div class="tt"><span>মোট</span><span>'+money(t.s-t.disc)+'</span></div></div>'+(waNum()?'<div class="chat"><button class="cwa" data-a="cartwa">হোয়াটসঅ্যাপে অর্ডার পাঠান</button></div>':'')+'<div class="stick"><a class="btn block" href="#checkout">চেকআউটে যান '+ic('chev',20)+'</a></div>';
 };
 R.checkout=function(){
   var _h=R.checkout0();return _h.replace(/(<\/form>)(?![\s\S]*<\/form>)/,'$1'+trust2());
@@ -669,6 +696,8 @@ document.addEventListener('click',function(e){
   else if(a==='sheet'){openShare()}
   else if(a==='sclose'){closeShare()}
   else if(a==='smsgr'){shareMsgr()}
+  else if(a==='simg'){shareWithImage()}
+  else if(a==='cartwa'){var w2=waNum();if(!w2){toast('হোয়াটসঅ্যাপ নম্বর সেট করা নেই');return}window.open('https://wa.me/'+w2+'?text='+encodeURIComponent(cartMsg()),'_blank','noopener')}
   else if(a==='snative'){try{navigator.share({title:shareData().t,text:shareData().t,url:shareData().u}).catch(function(){})}catch(x){toast('শেয়ার সম্ভব হয়নি')}closeShare()}
   else if(a==='filter'){openFilter()}
   else if(a==='fpr'){st.pr=+b.getAttribute('data-v');openFilter()}
@@ -725,7 +754,7 @@ function openShare(){
   var d=shareData(),u=encodeURIComponent(d.u),t=encodeURIComponent(d.t);
   var L=[['Facebook','#1877F2','f','https://www.facebook.com/sharer/sharer.php?u='+u],['WhatsApp','#25D366','W','https://wa.me/?text='+t+'%20'+u],['Telegram','#229ED9','T','https://t.me/share/url?url='+u+'&text='+t],['X','#111','X','https://twitter.com/intent/tweet?text='+t+'&url='+u],['Pinterest','#E60023','P','https://pinterest.com/pin/create/button/?url='+u+'&description='+t],['ইমেইল','#6F5B68','@','mailto:?subject='+t+'&body='+u]];
   var h='<div class="sh-bg" data-a="sclose"></div><div class="sh" role="dialog" aria-label="শেয়ার করুন"><div class="sh-h"><b>শেয়ার করুন</b><button data-a="sclose" aria-label="বন্ধ করুন">✕</button></div><div class="sh-g">'+
-   '<button data-a="smsgr"><i style="background:linear-gradient(135deg,#00B2FF,#A334FA)">M</i>Messenger</button>'+
+   (navigator.share&&byId(st.pid)?'<button data-a="simg"><i style="background:#1E7B4F">🖼</i>ছবিসহ শেয়ার</button>':'')+'<button data-a="smsgr"><i style="background:linear-gradient(135deg,#00B2FF,#A334FA)">M</i>Messenger</button>'+
    L.map(function(x){return '<a href="'+x[3]+'" target="_blank" rel="noopener"><i style="background:'+x[1]+'">'+x[2]+'</i>'+x[0]+'</a>'}).join('')+
    '<button data-a="copy" data-v="'+esc(d.u)+'"><i style="background:var(--pink)">🔗</i>লিংক কপি</button>'+(byId(st.pid)?'<button data-a="poster"><i style="background:#8a2be2">🖼</i>পোস্ট ছবি</button>':'')+(navigator.share?'<button data-a="snative"><i style="background:#444">⋯</i>আরও</button>':'')+'</div></div>';
   var el=$('#sheet');el.innerHTML=h;el.hidden=false;
